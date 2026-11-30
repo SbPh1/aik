@@ -544,7 +544,7 @@ const tkUrl=id=>`https://www.tiktok.com/@robert.j.phelan/video/${id}`;
 const tkEmbed=id=>`https://www.tiktok.com/player/v1/${id}?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1`;
 const tkFrame=id=>`<iframe class="tk" src="${tkEmbed(id)}" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
 const tkOpen=id=>`<a class="tkopen" href="${tkUrl(id)}" target="_blank" rel="noopener">${T("vidOpen")}</a>`;
-const canEmbed=()=>NATIVE;
+const canEmbed=()=>true;
 const vidCard=(v,n)=>`<div class="rj">${n?`<span class="num">${n}</span>`:""}<b>${v.t}</b><p>${v.r}</p>${canEmbed()?`<button class="rjbtn" data-id="${v.id}">${T("watch")}</button><div class="rjv"></div>`:`<a class="rjbtn" href="${tkUrl(v.id)}" target="_blank" rel="noopener">${T("watchTk")}</a>`}</div>`;
 function wireRj(root){root.querySelectorAll("button.rjbtn[data-id]").forEach(b=>b.onclick=()=>{
   const box=b.parentElement.querySelector(".rjv");if(!box)return;
