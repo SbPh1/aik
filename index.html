@@ -532,6 +532,11 @@ const hush=()=>{};
 const REG=(window.capacitorExports&&capacitorExports.registerPlugin)||(window.Capacitor&&Capacitor.registerPlugin);
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&REG);
 const NP=NATIVE?{Keep:REG("KeepAwake"),Notif:REG("LocalNotifications"),App:REG("App"),Browser:REG("Browser")}:{};
+const WAKE={want:false,lock:null};
+async function wakeGet(){if(!WAKE.want||WAKE.lock||!("wakeLock" in navigator))return;try{WAKE.lock=await navigator.wakeLock.request("screen");WAKE.lock.addEventListener("release",()=>{WAKE.lock=null})}catch(e){}}
+function awake(){if(NATIVE){NP.Keep.keepAwake().catch(()=>{});return}WAKE.want=true;wakeGet()}
+function sleepOk(){if(NATIVE){NP.Keep.allowSleep().catch(()=>{});return}WAKE.want=false;if(WAKE.lock){WAKE.lock.release().catch(()=>{});WAKE.lock=null}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wakeGet()});
 if(NATIVE){
   NP.App.addListener("backButton",()=>{if(S){endPractice();return}if(location.hash&&location.hash!=="#"){history.back();return}NP.App.exitApp()}).catch(()=>{});
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a){e.preventDefault();NP.Browser.open({url:a.href}).catch(()=>{})}},true);
@@ -1328,7 +1333,7 @@ function treFigTo(pose,shake){
 }
 /* ---- session state (lives while the app is open, even if you switch tabs) ---- */
 let TRE=null;
-function treStopTimer(){if(TRE&&TRE.tk){clearInterval(TRE.tk);TRE.tk=null}if(TRE)TRE.run=false;if(NATIVE)NP.Keep.allowSleep().catch(()=>{})}
+function treStopTimer(){if(TRE&&TRE.tk){clearInterval(TRE.tk);TRE.tk=null}if(TRE)TRE.run=false;sleepOk()}
 function treNew(){const len=store.get("tre_len",10);TRE={len,plan:trePlan(len),el:0,run:false,tk:null,done:false}}
 function treIdx(){if(!TRE)return-1;for(let i=TRE.plan.length-1;i>=0;i--)if(TRE.el>=TRE.plan[i].from)return i;return 0}
 function gong(strong){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const now=actx.currentTime,base=146.8,k=strong?1.4:1;
@@ -1404,7 +1409,7 @@ function renderTreHome(){
   $("#tgo").onclick=()=>{
     if(TRE.done){treNew();renderTreHome();return}
     if(TRE.run){treStopTimer();treUpdate();return}
-    TRE.run=true;if(NATIVE)NP.Keep.keepAwake().catch(()=>{});if(TRE.el===0)gong(false);
+    TRE.run=true;awake();if(TRE.el===0)gong(false);
     TRE.tk=setInterval(treTick,1000);treUpdate()};
   $("#treset").onclick=()=>{treStopTimer();treNew();renderTreHome()};
   $("#tmsave").onclick=()=>{const v=$("#tmurl").value.trim();store.set("tre_music",v||null);toast(T("keySaved").replace(/.*/,"✓"));renderTreHome()};
@@ -1716,7 +1721,7 @@ function startCustom(ids,name){
   const first=BY[cidOf(vids[0].id)];
   if(S)endPractice();
   S={c:{id:"",name:name||T("myPrac"),sk:"",color:first?first.color:"#c9a3ff",practice:vids},i:0,left:0,running:false};
-  if(NATIVE)NP.Keep.keepAwake().catch(()=>{});
+  awake();
   drawPractice();go("play-custom");
 }
 const myPracs=()=>store.get("my_pracs",[]);
@@ -1975,7 +1980,7 @@ let tick=null;
 function startPractice(cid){
   const c=BY[cid];if(!c)return false;
   S={c,i:0,left:0,running:false};
-  if(NATIVE)NP.Keep.keepAwake().catch(()=>{});
+  awake();
   drawPractice();return true;
 }
 function drawPractice(){
@@ -2005,7 +2010,7 @@ function startTimer(){stopTimer();if(S.done||S.left<=0){S.left=S.set*60;S.done=f
   tick=setInterval(()=>{if(!S)return stopTimer();S.left--;if(S.left<=0){stopTimer();S.running=false;S.done=true;chime(639)}showClock()},1000)}
 function pauseTimer(){stopTimer();if(S){S.running=false;showClock()}}
 function stopTimer(){clearInterval(tick);tick=null}
-function endPractice(){stopTimer();S=null;if(NATIVE)NP.Keep.allowSleep().catch(()=>{});const P=$("#player");P.classList.add("hidden");P.innerHTML="";document.body.style.overflow=""}
+function endPractice(){stopTimer();S=null;sleepOk();const P=$("#player");P.classList.add("hidden");P.innerHTML="";document.body.style.overflow=""}
 /* ================= saved messages ================= */
 const savedList=()=>store.get("saved_msgs",[]);
 function msgAct(d,src){const nx=d.nextElementSibling;if(nx&&nx.classList.contains("mact")){nx.remove();return}
