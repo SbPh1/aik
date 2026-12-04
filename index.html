@@ -132,6 +132,7 @@
   .cient .row{margin-top:8px}.cient .chip{font-size:12.5px;padding:6px 10px}
   .edots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.edots span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--f) 20%,transparent)}
   .talkwrap{display:flex;flex-direction:column;height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #tobot{position:fixed;right:18px;bottom:calc(150px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;z-index:40;display:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#tobot.on{display:block}
   .msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px 2px}
   .msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap}
   .msg.assistant{background:var(--panel);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
@@ -2066,7 +2067,14 @@ if(!NATIVE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.
 if(NATIVE){setTimeout(()=>autoBackup(false),4000);NP.App.addListener("pause",()=>{autoBackup(false)}).catch(()=>{})}
 /* ================= routing ================= */
 function go(id){if(id)location.hash=id;else{history.replaceState(null,"",location.pathname);route()}}
+function stickChats(){const m=[...document.querySelectorAll(".msgs")].find(x=>x.offsetParent);let b=$("#tobot");
+  if(!b){b=document.createElement("button");b.id="tobot";b.textContent="↓";b.setAttribute("aria-label","Scroll to bottom");document.body.appendChild(b)}
+  if(!m){b.classList.remove("on");return}
+  if(!m.dataset.stick){m.dataset.stick=1;m.scrollTop=m.scrollHeight;
+    m.addEventListener("scroll",()=>{b.classList.toggle("on",m.scrollHeight-m.scrollTop-m.clientHeight>240)},{passive:true})}
+  b.onclick=()=>m.scrollTo({top:m.scrollHeight,behavior:"smooth"});b.classList.toggle("on",m.scrollHeight-m.scrollTop-m.clientHeight>240)}
 function route(){
+  [0,60,250].forEach(t=>setTimeout(stickChats,t));
   let h=location.hash.slice(1);
   const dl=h.match(/^((?:r?talk)(?:-[a-z]+)?)-(en|et)(?:-d([0-9a-f]+))?$/);
   if(dl){h=dl[1];setLang(dl[2]);if(dl[3]){try{const pay=hexDec(dl[3]).split("\u0001");TALK.pending=pay[0]||null;TALK.auto=!!pay[0];TALK.mem=pay[1]||null;TALK.cid=null}catch(e){}}history.replaceState(null,"","#"+h)}
