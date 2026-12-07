@@ -436,14 +436,14 @@ const STR={
   webVids:" Videos play inside the Android app; here they open on TikTok.",
   remOff:"Daily reminder turned off.",remPerm:"Please allow notifications for AIK to get the reminder.",
   remTitle:"Time for your practice 🌿",remBody:"A few calm minutes for your body and your heart.",remSet:t=>`Reminder set for ${t} every day.`,remErr:"Couldn't set the reminder.",
-  vidOpen:"Video not loading? Open it in TikTok ↗",watch:"▶ Watch",close:"✕ Close",watchTk:"▶ Watch on TikTok ↗",
+  vidOpen:"Video not loading? Open it in TikTok ↗",tkAlt:"↻ Try another player",tkAltT:n=>`Player ${n} of 3`,watch:"▶ Watch",close:"✕ Close",watchTk:"▶ Watch on TikTok ↗",
   allCh:"‹ All chakras",teaches:"What Robert teaches",shows:"Where it shows up in the body",blocks:"What blocks it",open:"When it's open",tips:"His tips",
   practice:"Practice with Robert",nShort:n=>`${n} short videos`,practiceInfo:"Watch each one, then do it yourself. A gentle timer helps you hold. About 15–20 minutes.",
   start:n=>`▶ Start ${n} practice`,more:"More from Robert",showAll:n=>`Show all ${n}`,howFeel:"How do you feel?",ciBtn:"📝 Check in: body & feelings",
   journal:"Journal · what came up?",jPh:"Sensations, emotions, memories…",saved:"Saved",
   home:"‹ Home",bodySub:"Robert teaches that the body holds what we haven't felt yet. Find where the tension sits, see what it may be holding, and try the release.",
   front:"Front of body",back:"Back of body",pill:n=>`${n} chakra ›`,bodyNote:"A way to listen to your body, not a diagnosis. Sharp or lasting pain is worth checking with a doctor.",
-  end:"✕ End",webPlay:"Videos play inside the Android app. Here, open it on TikTok, then come back.",hold:"Your turn, hold for",prev:"‹ Back",finish:"Finish ✓",next:"Next ›",
+  end:"✕ End",webPlay:"On iPhone, TikTok only plays videos in its own app. Tap below, watch, then tap ◀ AIK in the top-left corner to come back.",hold:"Your turn, hold for",prev:"‹ Back",finish:"Finish ✓",next:"Next ›",
   copied:"Copied. You can paste it into the chat.",copyErr:"Couldn't copy here. Long-press the text to copy it.",
   ciTitle:"Check-in",q0:"How do you feel right now?",s0:"No right answer. Just pick what's closest.",notSure:"I'm not sure",
   q1:"What do you notice in your body?",s1:"Feelings often show up in the body first. Tap anything that fits.",where:"Where?",
@@ -477,14 +477,14 @@ Emotions: ${em||"not sure yet"}.${note?`\nNote: ${note}`:""}`
   webVids:" Videod mängivad Androidi rakenduses; siin avanevad need TikTokis.",
   remOff:"Igapäevane meeldetuletus on välja lülitatud.",remPerm:"Luba AIK-i teavitused, et meeldetuletust saada.",
   remTitle:"Aeg harjutada 🌿",remBody:"Mõni rahulik minut oma kehale ja südamele.",remSet:t=>`Meeldetuletus on seatud igaks päevaks kell ${t}.`,remErr:"Meeldetuletust ei õnnestunud seada.",
-  vidOpen:"Video ei lae? Ava see TikTokis ↗",watch:"▶ Vaata",close:"✕ Sulge",watchTk:"▶ Vaata TikTokis ↗",
+  vidOpen:"Video ei lae? Ava see TikTokis ↗",tkAlt:"↻ Proovi teist mängijat",tkAltT:n=>`Mängija ${n}/3`,watch:"▶ Vaata",close:"✕ Sulge",watchTk:"▶ Vaata TikTokis ↗",
   allCh:"‹ Kõik tšakrad",teaches:"Mida Robert õpetab",shows:"Kus see kehas avaldub",blocks:"Mis seda blokeerib",open:"Kui see on avatud",tips:"Tema nõuanded",
   practice:"Harjuta Robertiga",nShort:n=>`${n} lühikest videot`,practiceInfo:"Vaata iga videot ja tee siis ise järele. Õrn taimer aitab hoida. Umbes 15–20 minutit.",
   start:n=>`▶ Alusta harjutust`,more:"Veel Robertilt",showAll:n=>`Näita kõiki (${n})`,howFeel:"Kuidas sa end tunned?",ciBtn:"📝 Sissevaade: keha ja tunded",
   journal:"Päevik · mis esile tõusis?",jPh:"Aistingud, emotsioonid, mälestused…",saved:"Salvestatud",
   home:"‹ Avaleht",bodySub:"Robert õpetab, et keha hoiab seda, mida me pole veel läbi tundnud. Leia, kus pinge asub, vaata, mida see võib hoida, ja proovi vabastust.",
   front:"Keha eesosa",back:"Keha tagaosa",pill:n=>`${n} ›`,bodyNote:"Viis oma keha kuulata, mitte diagnoos. Terav või püsiv valu tasub arstiga üle vaadata.",
-  end:"✕ Lõpeta",webPlay:"Videod mängivad Androidi rakenduses. Siin ava video TikTokis ja tule siis tagasi.",hold:"Sinu kord, hoia",prev:"‹ Tagasi",finish:"Valmis ✓",next:"Edasi ›",
+  end:"✕ Lõpeta",webPlay:"iPhone'is mängib TikTok videoid ainult oma rakenduses. Vajuta allpool, vaata ja vajuta siis vasakus ülanurgas ◀ AIK, et tagasi tulla.",hold:"Sinu kord, hoia",prev:"‹ Tagasi",finish:"Valmis ✓",next:"Edasi ›",
   copied:"Kopeeritud. Võid selle vestlusesse kleepida.",copyErr:"Siin ei saanud kopeerida. Vajuta tekstile pikalt, et seda kopeerida.",
   ciTitle:"Sissevaade",q0:"Kuidas sa end praegu tunned?",s0:"Õiget vastust pole. Vali lihtsalt see, mis on kõige lähemal.",notSure:"Ma ei tea",
   q1:"Mida sa oma kehas märkad?",s1:"Tunded annavad end sageli kõigepealt kehas tunda. Puuduta kõike, mis sobib.",where:"Kus?",
@@ -547,9 +547,14 @@ function chime(freq=528){try{actx=actx||new (window.AudioContext||window.webkitA
   [1,2.01].forEach((m,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=freq*m;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(i?.04:.15,now+.02);g.gain.exponentialRampToValueAtTime(.0001,now+3.2);o.connect(g).connect(actx.destination);o.start(now);o.stop(now+3.3)})}catch(e){}}
 /* ================= TikTok videos ================= */
 const tkUrl=id=>`https://www.tiktok.com/@robert.j.phelan/video/${id}`;
-const tkEmbed=id=>`https://www.tiktok.com/player/v1/${id}?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1`;
-const tkFrame=id=>`<iframe class="tk" src="${tkEmbed(id)}" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-const tkOpen=id=>`<a class="tkopen" href="${tkUrl(id)}" target="_blank" rel="noopener">${T("vidOpen")}</a>`;
+const TKM=["p1","p1r","v2"];const tkMode=()=>{const m=store.get("tk_mode","p1");return TKM.includes(m)?m:"p1"};
+const tkEmbed=(id,m=tkMode())=>m==="v2"?`https://www.tiktok.com/embed/v2/${id}?lang=en`:`https://www.tiktok.com/player/v1/${id}?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1`;
+const tkFrame=(id,m=tkMode())=>`<iframe class="tk" data-tk="${id}" src="${tkEmbed(id,m)}"${m==="p1"?' referrerpolicy="no-referrer"':""} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tkalt");if(!b)return;e.preventDefault();e.stopPropagation();
+  const m=TKM[(TKM.indexOf(tkMode())+1)%TKM.length];store.set("tk_mode",m);
+  document.querySelectorAll("iframe.tk[data-tk]").forEach(f=>{f.outerHTML=tkFrame(f.dataset.tk,m)});toast(T("tkAltT",TKM.indexOf(m)+1))});
+const tkOpen=id=>`<a class="tkopen" href="${tkUrl(id)}" target="_blank" rel="noopener">${T("vidOpen")}</a><button class="tkopen tkalt" style="background:none;border:0;display:block;margin:4px auto 0">${T("tkAlt")}</button>`;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const canEmbed=()=>true;
 const vidCard=(v,n)=>`<div class="rj">${n?`<span class="num">${n}</span>`:""}<b>${v.t}</b><p>${v.r}</p>${canEmbed()?`<button class="rjbtn" data-id="${v.id}">${T("watch")}</button><div class="rjv"></div>`:`<a class="rjbtn" href="${tkUrl(v.id)}" target="_blank" rel="noopener">${T("watchTk")}</a>`}</div>`;
 function wireRj(root){root.querySelectorAll("button.rjbtn[data-id]").forEach(b=>b.onclick=()=>{
